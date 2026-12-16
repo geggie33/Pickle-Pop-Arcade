@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="styles.css">
-</head>
+<script src="./web-funnel.js"></script><script>window.ppaTrack?.('game_page');</script></head>
 <body>
   <main id="app">
     <header>
@@ -152,8 +152,8 @@
       try{if(!window.pickleAuth)throw Error("Sign-in service unavailable. Please refresh and try again.");localStorage.setItem("picklePendingPremium","1");await window.pickleAuth.signIn(email.value.trim());message.textContent="Check your email for the sign-in link. Return here and tap Restore Purchases.";}
       catch(err){message.textContent=err.message||"Unable to send sign-in link.";}finally{submit.disabled=false;}
     };
-    subscribe.onclick=async()=>{subscribe.disabled=true;message.textContent="Opening secure Stripe checkout...";try{await window.pickleAuth.checkout();}catch(err){message.textContent=err.message;subscribe.disabled=false;}};
-    panel.appendChild(box);document.body.appendChild(panel);
+    subscribe.onclick=async()=>{window.ppaTrack?.("subscribe_click");subscribe.disabled=true;message.textContent="Opening secure Stripe checkout...";try{await window.pickleAuth.checkout();}catch(err){window.ppaTrack?.("checkout_error");message.textContent=err.message;subscribe.disabled=false;}};
+    panel.appendChild(box);document.body.appendChild(panel);window.ppaTrack?.("premium_shown");
     const checkSession=async()=>{
       try{
         if(!window.pickleAuth)throw Error("Sign-in service did not load. Refresh the page.");
@@ -206,7 +206,7 @@ window.pickleAuth = {
     const response=await fetch(publicCheckout,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({claim})});
     const result=await response.json();
     if(!response.ok||!result.url)throw Error(result.error||"Checkout unavailable");
-    window.location.assign(result.url);
+    window.ppaTrack?.("checkout_redirect");window.location.assign(result.url);
   },
   async confirmCheckout(sessionId){
     const claim=localStorage.getItem("pickleCheckoutClaim");
@@ -245,6 +245,6 @@ if(checkoutId){
   }).catch(e=>{window.pickleCheckoutError=e.message;window.dispatchEvent(new Event("pickle-checkout-error"));});
 }
 </script>
-<script defer src="web-game.js?v=premium-cta-20261122" onerror="pickleStatus('Game script could not be loaded from GitHub Pages.')"></script>
+<script defer src="web-game.js?v=web-funnel-20261216" onerror="pickleStatus('Game script could not be loaded from GitHub Pages.')"></script>
 </body>
 </html>
