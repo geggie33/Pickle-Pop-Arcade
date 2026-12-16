@@ -318,6 +318,7 @@ function showPremiumNotice(message, offerCheckout = false) {
     const won = (playerScore >= 11 || aiScore >= 11) && Math.abs(playerScore - aiScore) >= 2;
     if (won) {
       const playerWon = playerScore > aiScore;
+      window.ppaTrack?.("game_complete");
       const unlocked = recordCompletedMatch(playerWon);
       if (unlocked === "fire") {
         showMessage("🏆 CHALLENGE COMPLETE!", "Two wins in a row! 🔥 FIRE BALL UNLOCKED — and equipped for your next match.", "PLAY WITH FIRE BALL", startMatch);
@@ -551,6 +552,7 @@ eti;
       openPremiumPaywall();
       return;
     }
+    window.ppaTrack?.("game_start");
     // Count each started match so leaving early cannot reset the free allowance.
     if (!verifiedPremium) {
       const used = Number(localStorage.getItem("picklePopFreeGamesPlayed") || "0");
